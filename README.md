@@ -1,5 +1,8 @@
 # SAZUMI CAPTCHA (`scaptcha`)
 
+> [!WARNING]
+> **Active Development Notice:** This project is currently in active development and is **not recommended for production use yet**. Internal APIs, token structures, and verification layers may introduce breaking changes before the first stable release.
+
 Dynamic anti-bot, anti-DDoS, and anti-scraping verification engine built with **Sazumi Liquid Glass UI**, **Multi-Threaded SHA-256 Proof-of-Work**, **Hardware & Engine Attestation**, **Behavioral Biometrics**, **Closed Shadow DOM Isolation**, and **Stateless HMAC-SHA256 Server Verification**.
 
 ---

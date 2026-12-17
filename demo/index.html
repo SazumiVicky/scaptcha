@@ -54,6 +54,7 @@
 
     html {
       scroll-behavior: smooth;
+      scroll-padding-top: 96px;
     }
 
     body {
@@ -100,6 +101,7 @@
         var(--sazumi-rim-bot) 85%
       );
       -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
       -webkit-mask-composite: xor;
       mask-composite: exclude;
       pointer-events: none;
@@ -145,6 +147,7 @@
         var(--sazumi-rim-bot) 88%
       );
       -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
       -webkit-mask-composite: xor;
       mask-composite: exclude;
       pointer-events: none;
@@ -238,6 +241,7 @@
         var(--sazumi-rim-bot) 90%
       );
       -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
       -webkit-mask-composite: xor;
       mask-composite: exclude;
       pointer-events: none;
@@ -269,11 +273,13 @@
     }
 
     .sazumi-header-outer {
-      position: sticky;
-      top: 12px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
       z-index: 100;
       width: 100%;
-      padding-top: 12px;
+      padding-top: 14px;
       padding-inline: clamp(16px, 4.8vw, 84px);
       pointer-events: none;
     }
@@ -496,7 +502,7 @@
     }
 
     .sazumi-hero {
-      padding-top: clamp(44px, 7vh, 88px);
+      padding-top: calc(78px + clamp(36px, 6vh, 72px));
       padding-bottom: clamp(52px, 8vh, 96px);
       border-bottom: 1px solid var(--sazumi-divider);
     }
@@ -1129,8 +1135,7 @@
 
     @media (max-width: 520px) {
       .sazumi-header-outer {
-        top: 8px;
-        padding-top: 8px;
+        padding-top: 10px;
       }
       .sazumi-header-glass {
         padding: 8px 10px 8px 14px;
@@ -1683,14 +1688,32 @@
 
     sazumi_els.sazumi_host.textContent = window.location.hostname || "local.host";
 
+    let sazumi_prev_scroll_y = Math.max(0, window.scrollY || 0);
+    let sazumi_dir_anchor_y = sazumi_prev_scroll_y;
+    let sazumi_last_scroll_dir = 0;
+    let sazumi_scroll_ticking = false;
+    let sazumi_menu_lock_until = 0;
+
+    function sazumi_sync_scroll_anchor() {
+      const sazumi_now_y = Math.max(0, window.scrollY || 0);
+      sazumi_prev_scroll_y = sazumi_now_y;
+      sazumi_dir_anchor_y = sazumi_now_y;
+      sazumi_last_scroll_dir = 0;
+    }
+
     function sazumi_close_mobile_menu() {
+      sazumi_menu_lock_until = performance.now() + 460;
       sazumi_els.sazumi_header_card.classList.remove("sazumi-menu-open");
       sazumi_els.sazumi_menu_btn.setAttribute("aria-expanded", "false");
+      sazumi_sync_scroll_anchor();
     }
 
     sazumi_els.sazumi_menu_btn.addEventListener("click", function () {
+      sazumi_menu_lock_until = performance.now() + 460;
+      sazumi_els.sazumi_header_card.classList.remove("sazumi-header-hidden");
       const sazumi_opened = sazumi_els.sazumi_header_card.classList.toggle("sazumi-menu-open");
       sazumi_els.sazumi_menu_btn.setAttribute("aria-expanded", sazumi_opened ? "true" : "false");
+      sazumi_sync_scroll_anchor();
     });
 
     sazumi_els.sazumi_drawer.addEventListener("click", function (sazumi_ev) {
@@ -1714,16 +1737,15 @@
       }
     });
 
-    let sazumi_prev_scroll_y = Math.max(0, window.scrollY || 0);
-    let sazumi_dir_anchor_y = sazumi_prev_scroll_y;
-    let sazumi_last_scroll_dir = 0;
-    let sazumi_scroll_ticking = false;
-
     window.addEventListener("scroll", function () {
       if (sazumi_scroll_ticking) return;
       sazumi_scroll_ticking = true;
       window.requestAnimationFrame(function () {
         sazumi_scroll_ticking = false;
+        if (performance.now() < sazumi_menu_lock_until) {
+          sazumi_sync_scroll_anchor();
+          return;
+        }
         const sazumi_cur_y = Math.max(0, window.scrollY || 0);
         const sazumi_step = sazumi_cur_y - sazumi_prev_scroll_y;
         const sazumi_dir = sazumi_step > 0 ? 1 : (sazumi_step < 0 ? -1 : sazumi_last_scroll_dir);
@@ -1737,7 +1759,7 @@
 
         if (sazumi_cur_y <= 36) {
           sazumi_els.sazumi_header_card.classList.remove("sazumi-header-hidden");
-        } else if (sazumi_travel > 10 && sazumi_cur_y > 72) {
+        } else if (sazumi_travel > 14 && sazumi_cur_y > 72) {
           if (sazumi_els.sazumi_header_card.classList.contains("sazumi-menu-open")) {
             sazumi_close_mobile_menu();
           }
