@@ -1,0 +1,44 @@
+{
+  "name": "scaptcha",
+  "version": "1.0.0",
+  "description": "Sazumi dynamic anti-bot, anti-DDoS, and anti-scraping verification engine with SHA-256 Proof-of-Work and Liquid Glass UI.",
+  "author": "SazumiVicky",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SazumiVicky/scaptcha.git"
+  },
+  "homepage": "https://github.com/SazumiVicky/scaptcha#readme",
+  "main": "client/captcha.js",
+  "module": "client/esm.js",
+  "jsdelivr": "client/captcha.js",
+  "unpkg": "client/captcha.js",
+  "style": "css/captcha.css",
+  "exports": {
+    ".": {
+      "import": "./client/esm.js",
+      "require": "./client/captcha.js",
+      "default": "./client/captcha.js"
+    },
+    "./server": "./server/server.js",
+    "./css": "./css/captcha.css"
+  },
+  "files": [
+    "client",
+    "css",
+    "server",
+    "demo",
+    "README.md"
+  ],
+  "keywords": [
+    "scaptcha",
+    "sazumi",
+    "captcha",
+    "security",
+    "anti-bot",
+    "anti-ddos",
+    "anti-scraping",
+    "proof-of-work",
+    "liquid-glass"
+  ]
+}
