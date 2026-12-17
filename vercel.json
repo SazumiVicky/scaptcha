@@ -1,9 +1,15 @@
 {
-  "cleanUrls": true,
-  "trailingSlash": false,
+  "version": 2,
+  "buildCommand": null,
+  "installCommand": null,
+  "outputDirectory": ".",
   "rewrites": [
     {
       "source": "/",
+      "destination": "/demo/index.html"
+    },
+    {
+      "source": "/demo",
       "destination": "/demo/index.html"
     },
     {
@@ -40,4 +46,3 @@
     }
   ]
 }
-
