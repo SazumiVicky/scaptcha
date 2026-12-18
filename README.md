@@ -3,7 +3,7 @@
 > [!WARNING]
 > **Active Development Notice:** This project is currently in active development and is **not recommended for production use yet**. Internal APIs, token structures, and verification layers may introduce breaking changes before the first stable release.
 
-Dynamic anti-bot, anti-DDoS, and anti-scraping verification engine built with **Sazumi Liquid Glass UI**, **Multi-Threaded SHA-256 Proof-of-Work**, **Hardware & Engine Attestation**, **Behavioral Biometrics**, **Closed Shadow DOM Isolation**, and **Stateless HMAC-SHA256 Server Verification**.
+Dynamic anti-bot, anti-DDoS, and anti-scraping verification engine built with **Multi-Threaded SHA-256 Proof-of-Work**, **Hardware & Engine Attestation**, **Behavioral Biometrics**, **Closed Shadow DOM Isolation**, and **Stateless HMAC-SHA256 Server Verification**.
 
 ---
 
@@ -75,7 +75,7 @@ scaptcha/
 </script>
 ```
 
-### 3. Full-Website Liquid Glass Gate (Anti-DDoS & Anti-Scraping)
+### 3. Full-Website Security Gate (Anti-DDoS & Anti-Scraping)
 
 ```html
 <script src="https://cdn.jsdelivr.net/gh/SazumiVicky/scaptcha@main/client/captcha.js"></script>
@@ -169,7 +169,7 @@ sazumi_init("#sazumi_box", {
 | `sazumi_sitekey` | `string` | `"sazumi_public_default"` | Public identifier for the protected website |
 | `sazumi_mode` | `"managed"` \| `"interactive"` \| `"non-interactive"` \| `"gate"` \| `"invisible"` | `"managed"` | Dynamic verification mode |
 | `sazumi_theme` | `"auto"` \| `"dark"` \| `"light"` | `"auto"` | Syncs automatically with host website dark/light mode |
-| `sazumi_variant` | `"sheet"` \| `"card"` \| `"pill"` \| `"compact"` | `"sheet"` | `.sazumi-liquid-glass` shape (`34px 34px 0 0`, `24px`, `999px`) |
+| `sazumi_variant` | `"sheet"` \| `"card"` \| `"pill"` \| `"compact"` | `"sheet"` | Widget container shape (`34px 34px 0 0`, `24px`, `999px`, `20px`) |
 | `sazumi_radius` | `string \| null` | `null` | Custom `border-radius` override |
 | `sazumi_accent` | `"auto"` \| `string` | `"auto"` | Auto-detects host theme color or accepts custom hex/rgb |
 | `sazumi_labels` | `object \| null` | `null` | Custom UI label overrides |

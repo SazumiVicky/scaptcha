@@ -531,6 +531,13 @@
 
     return new Promise(function (sazumi_resolve) {
       let sazumi_used_worker = false;
+      let sazumi_settled = false;
+
+      function sazumi_finish(sazumi_res_obj) {
+        if (sazumi_settled) return;
+        sazumi_settled = true;
+        sazumi_resolve(sazumi_res_obj);
+      }
 
       if (sazumi_native.sazumi_worker && sazumi_native.sazumi_blob && sazumi_native.sazumi_url) {
         try {
@@ -559,10 +566,19 @@
           const sazumi_wk = new sazumi_native.sazumi_worker(sazumi_blob_url);
           sazumi_used_worker = true;
 
+          const sazumi_wk_guard = setTimeout(function () {
+            if (!sazumi_settled) {
+              try { sazumi_wk.terminate(); } catch (sazumi_e) {}
+              try { sazumi_native.sazumi_url.revokeObjectURL(sazumi_blob_url); } catch (sazumi_e) {}
+              sazumi_fallback_slice();
+            }
+          }, 1600);
+
           sazumi_wk.onmessage = function (sazumi_msg) {
+            clearTimeout(sazumi_wk_guard);
             sazumi_wk.terminate();
             sazumi_native.sazumi_url.revokeObjectURL(sazumi_blob_url);
-            sazumi_resolve({
+            sazumi_finish({
               sazumi_nonce: sazumi_msg.data.sazumi_nonce,
               sazumi_hash: sazumi_msg.data.sazumi_hash,
               sazumi_bits: sazumi_msg.data.sazumi_bits,
@@ -572,6 +588,7 @@
           };
 
           sazumi_wk.onerror = function () {
+            clearTimeout(sazumi_wk_guard);
             sazumi_wk.terminate();
             sazumi_native.sazumi_url.revokeObjectURL(sazumi_blob_url);
             sazumi_fallback_slice();
@@ -589,14 +606,16 @@
       }
 
       function sazumi_fallback_slice() {
+        if (sazumi_settled) return;
         let sazumi_counter = 0;
         function sazumi_step() {
+          if (sazumi_settled) return;
           const sazumi_slice_start = sazumi_native.sazumi_now();
           while (sazumi_native.sazumi_now() - sazumi_slice_start < 7) {
             const sazumi_digest = sazumi_sha256_hex(sazumi_seed + ":" + sazumi_counter);
             const sazumi_zb = sazumi_zero_bits(sazumi_digest);
             if (sazumi_zb >= sazumi_target_bits) {
-              sazumi_resolve({
+              sazumi_finish({
                 sazumi_nonce: sazumi_counter,
                 sazumi_hash: sazumi_digest,
                 sazumi_bits: sazumi_zb,
@@ -714,72 +733,91 @@
   }
 
   const sazumi_default_labels = {
-    sazumi_checking: "Verifying your device...",
-    sazumi_checking_sub: "Dynamic security inspection active",
-    sazumi_prompt: "Verify you are human",
-    sazumi_prompt_sub: "Tap the checkbox to continue securely",
-    sazumi_hold_prompt: "Press and hold briefly to verify",
-    sazumi_verified: "Verified Human",
-    sazumi_verified_sub: "Authentic device confirmed",
-    sazumi_blocked: "Automated Access Denied",
-    sazumi_blocked_sub: "Bot signature or anomaly detected",
-    sazumi_rate_blocked: "Too Many Requests",
-    sazumi_rate_sub: "DDoS protection active, please wait",
-    sazumi_expired: "Verification Expired",
-    sazumi_expired_sub: "Tap to refresh security token"
+    sazumi_checking: "Checking connection",
+    sazumi_checking_sub: "Verifying browser integrity",
+    sazumi_prompt: "Confirm you are human",
+    sazumi_prompt_sub: "Select to continue",
+    sazumi_hold_prompt: "Press and hold to confirm",
+    sazumi_hold_sub: "Keep holding until complete",
+    sazumi_verified: "Verification complete",
+    sazumi_verified_sub: "Connection secured",
+    sazumi_blocked: "Verification failed",
+    sazumi_blocked_sub: "Automated request blocked",
+    sazumi_rate_blocked: "Rate limit exceeded",
+    sazumi_rate_sub: "Wait a moment before trying again",
+    sazumi_expired: "Session expired",
+    sazumi_expired_sub: "Select to verify again"
   };
 
   const sazumi_shadow_css = [
-    ":host { display: block; width: 100%; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; box-sizing: border-box; }",
+    ":host { display: block; width: 100%; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; box-sizing: border-box; }",
     "*, *::before, *::after { box-sizing: border-box; }",
-    ".ios-liquid-glass { position: relative; border-radius: 34px 34px 0 0; background: rgba(24, 24, 26, 0.72); backdrop-filter: blur(28px) saturate(170%); -webkit-backdrop-filter: blur(28px) saturate(170%); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), inset 0 14px 28px rgba(255, 255, 255, 0.035); color: #f5f5f7; user-select: none; -webkit-user-select: none; overflow: hidden; transition: background 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.32s cubic-bezier(0.22, 1, 0.36, 1), color 0.28s ease; }",
-    ".ios-liquid-glass::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.15) 16%, rgba(255, 255, 255, 0) 85%); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }",
-    ".ios-liquid-glass.sazumi-light { background: rgba(255, 255, 255, 0.94); color: #111215; box-shadow: inset 0 1px 1px rgba(255, 255, 255, 1), inset 0 14px 28px rgba(15, 23, 42, 0.02); }",
-    ".ios-liquid-glass.sazumi-light::before { background: linear-gradient(180deg, rgba(15, 23, 42, 0.17) 0%, rgba(15, 23, 42, 0.08) 26%, rgba(15, 23, 42, 0.03) 90%); }",
-    ".ios-liquid-glass.sazumi-variant-card { border-radius: 24px; }",
-    ".ios-liquid-glass.sazumi-variant-sheet { border-radius: 34px 34px 0 0; }",
-    ".ios-liquid-glass.sazumi-variant-pill { border-radius: 999px; }",
-    ".ios-liquid-glass.sazumi-variant-compact { border-radius: 20px; width: fit-content; min-width: 260px; max-width: 100%; }",
-    ".sazumi-gate-backdrop { position: fixed; inset: 0; z-index: 2147483645; display: flex; align-items: flex-end; justify-content: center; background: rgba(6, 7, 11, 0.54); backdrop-filter: blur(16px) saturate(145%); -webkit-backdrop-filter: blur(16px) saturate(145%); padding: 20px clamp(0px, 3vw, 24px) 0; animation: sazumi-fade-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards; }",
-    ".sazumi-gate-backdrop.sazumi-light-bg { background: rgba(235, 238, 245, 0.62); }",
-    ".sazumi-gate-backdrop.sazumi-closing { opacity: 0; transform: translateY(18px); transition: opacity 0.32s ease, transform 0.32s ease; pointer-events: none; }",
-    ".sazumi-row { position: relative; z-index: 1; width: 100%; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 13px; }",
-    ".sazumi-gate-card { width: 100%; max-width: min(560px, 100%); }",
-    ".sazumi-gate-card .sazumi-row { padding: 22px 24px 26px; }",
-    ".sazumi-handle { width: 38px; height: 4px; border-radius: 99px; background: currentColor; opacity: 0.2; margin: 10px auto -6px; }",
-    ".sazumi-left { display: flex; align-items: center; gap: 13px; min-width: 0; flex: 1; }",
-    ".sazumi-orb { position: relative; width: 34px; height: 34px; flex-shrink: 0; border-radius: 11px; border: 1.5px solid rgba(255, 255, 255, 0.26); background: rgba(255, 255, 255, 0.06); display: grid; place-items: center; cursor: pointer; padding: 0; outline: none; color: inherit; transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.28s ease, border-color 0.28s ease, border-radius 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease; }",
-    ".sazumi-light .sazumi-orb { border-color: rgba(15, 23, 42, 0.2); background: rgba(15, 23, 42, 0.045); }",
-    ".sazumi-orb.sazumi-interactive:hover { transform: scale(1.06); border-color: var(--sazumi-accent, #30d158); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sazumi-accent, #30d158) 20%, transparent); }",
-    ".sazumi-orb.sazumi-interactive:active { transform: scale(0.92); }",
-    ".sazumi-orb.sazumi-checking { border-color: transparent; background: transparent; cursor: default; }",
-    ".sazumi-orb.sazumi-verified { border-radius: 50%; border-color: var(--sazumi-accent, #30d158); background: var(--sazumi-accent, #30d158); box-shadow: none; cursor: default; animation: sazumi-pop 0.44s cubic-bezier(0.18, 1.25, 0.4, 1) forwards; }",
-    ".sazumi-orb.sazumi-blocked { border-radius: 50%; border-color: #ff453a; background: rgba(255, 69, 58, 0.16); box-shadow: none; }",
-    ".sazumi-hold-ring { position: absolute; inset: -3px; width: 40px; height: 40px; pointer-events: none; transform: rotate(-90deg); }",
-    ".sazumi-hold-ring circle { fill: none; stroke: var(--sazumi-accent, #30d158); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 106; stroke-dashoffset: var(--sazumi-hold-off, 106); transition: stroke-dashoffset 0.06s linear; }",
-    ".sazumi-spin-svg { width: 26px; height: 26px; animation: sazumi-spin 0.92s linear infinite; }",
-    ".sazumi-spin-svg circle { fill: none; stroke: var(--sazumi-accent, #30d158); stroke-width: 2.8; stroke-linecap: round; stroke-dasharray: 46 30; }",
-    ".sazumi-chk-svg { width: 18px; height: 18px; stroke: #fff; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; fill: none; }",
-    ".sazumi-chk-svg path { stroke-dasharray: 26; stroke-dashoffset: 26; animation: sazumi-draw 0.36s 0.07s cubic-bezier(0.22, 1, 0.36, 1) forwards; }",
-    ".sazumi-err-svg { width: 15px; height: 15px; stroke: #ff453a; stroke-width: 2.6; stroke-linecap: round; fill: none; }",
-    ".sazumi-texts { display: flex; flex-direction: column; gap: 2px; min-width: 0; }",
-    ".sazumi-title { font-size: 13.8px; font-weight: 600; letter-spacing: -0.012em; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }",
-    ".sazumi-sub { font-size: 11.3px; opacity: 0.62; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }",
-    ".sazumi-brand { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; }",
-    ".sazumi-brand-row { display: inline-flex; align-items: center; gap: 5.5px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; opacity: 0.9; }",
-    ".sazumi-brand-avatar { width: 16px; height: 16px; border-radius: 50%; object-fit: cover; display: block; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28); }",
-    ".sazumi-light .sazumi-brand-avatar { box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.18); }",
-    ".sazumi-domain { font-size: 9.5px; opacity: 0.46; max-width: 106px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }",
-    ".sazumi-shimmer { position: absolute; inset: 0; background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.16) 50%, transparent 75%); transform: translateX(-100%); pointer-events: none; }",
-    ".sazumi-done .sazumi-shimmer { animation: sazumi-sweep 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards; }",
-    ".sazumi-shake { animation: sazumi-shake-kf 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97); }",
+    ".sazumi-surface { position: relative; border-radius: 34px 34px 0 0; background: rgba(24, 24, 26, 0.72); backdrop-filter: blur(28px) saturate(170%); -webkit-backdrop-filter: blur(28px) saturate(170%); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), inset 0 14px 28px rgba(255, 255, 255, 0.035); color: #f5f5f7; user-select: none; -webkit-user-select: none; overflow: hidden; -webkit-tap-highlight-color: transparent; transition: background 0.38s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.38s cubic-bezier(0.32, 0.72, 0, 1), border-radius 0.42s cubic-bezier(0.32, 0.72, 0, 1), color 0.28s ease; }",
+    ".sazumi-surface::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.15) 16%, rgba(255, 255, 255, 0) 85%); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; transition: background 0.38s cubic-bezier(0.32, 0.72, 0, 1); }",
+    ".sazumi-surface.sazumi-done::before { background: linear-gradient(180deg, color-mix(in srgb, var(--sazumi-accent, #30d158) 38%, rgba(255, 255, 255, 0.34)) 0%, rgba(255, 255, 255, 0.14) 22%, rgba(255, 255, 255, 0) 85%); }",
+    ".sazumi-surface.sazumi-light { background: rgba(255, 255, 255, 0.94); color: #111215; box-shadow: inset 0 1px 1px rgba(255, 255, 255, 1), inset 0 14px 28px rgba(15, 23, 42, 0.02); }",
+    ".sazumi-surface.sazumi-light::before { background: linear-gradient(180deg, rgba(15, 23, 42, 0.17) 0%, rgba(15, 23, 42, 0.08) 26%, rgba(15, 23, 42, 0.03) 90%); }",
+    ".sazumi-surface.sazumi-light.sazumi-done::before { background: linear-gradient(180deg, color-mix(in srgb, var(--sazumi-accent, #30d158) 36%, rgba(15, 23, 42, 0.18)) 0%, rgba(15, 23, 42, 0.08) 28%, rgba(15, 23, 42, 0.02) 90%); }",
+    ".sazumi-surface.sazumi-variant-card { border-radius: 24px; }",
+    ".sazumi-surface.sazumi-variant-sheet { border-radius: 34px 34px 0 0; }",
+    ".sazumi-surface.sazumi-variant-pill { border-radius: 999px; }",
+    ".sazumi-surface.sazumi-variant-compact { border-radius: 20px; width: fit-content; min-width: 248px; max-width: 100%; }",
+    ".sazumi-gate-backdrop { position: fixed; inset: 0; z-index: 2147483645; display: flex; align-items: flex-end; justify-content: center; background: rgba(6, 7, 11, 0.52); backdrop-filter: blur(18px) saturate(150%); -webkit-backdrop-filter: blur(18px) saturate(150%); padding: 20px clamp(0px, 3vw, 24px) 0; animation: sazumi-backdrop-in 0.38s cubic-bezier(0.32, 0.72, 0, 1) forwards; }",
+    ".sazumi-gate-backdrop.sazumi-light-bg { background: rgba(235, 238, 245, 0.64); }",
+    ".sazumi-gate-card { width: 100%; max-width: min(540px, 100%); transform: translate3d(0, 0, 0); animation: sazumi-sheet-up 0.48s cubic-bezier(0.32, 0.72, 0, 1) forwards; }",
+    ".sazumi-gate-backdrop.sazumi-closing { opacity: 0; transition: opacity 0.36s cubic-bezier(0.32, 0.72, 0, 1); pointer-events: none; }",
+    ".sazumi-gate-backdrop.sazumi-closing .sazumi-gate-card { animation: none; transform: translate3d(0, 105%, 0); transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1); }",
+    ".sazumi-row { position: relative; z-index: 1; width: 100%; min-height: 62px; padding: 13px 18px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }",
+    ".sazumi-variant-pill .sazumi-row { padding: 12px 20px 12px 15px; }",
+    ".sazumi-variant-compact .sazumi-row { min-height: 54px; padding: 10px 14px; gap: 11px; }",
+    ".sazumi-variant-compact .sazumi-domain { display: none; }",
+    ".sazumi-gate-card .sazumi-row { padding: 18px 22px calc(24px + env(safe-area-inset-bottom, 0px)); }",
+    ".sazumi-handle { width: 36px; height: 4px; border-radius: 99px; background: currentColor; opacity: 0.18; margin: 10px auto -4px; }",
+    ".sazumi-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }",
+    ".sazumi-row.sazumi-can-act .sazumi-left { cursor: pointer; }",
+    ".sazumi-orb { position: relative; width: 30px; height: 30px; flex-shrink: 0; border-radius: 9.5px; border: 1.5px solid rgba(255, 255, 255, 0.24); background: rgba(255, 255, 255, 0.045); display: grid; place-items: center; cursor: inherit; padding: 0; outline: none; color: inherit; transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1), background-color 0.32s cubic-bezier(0.32, 0.72, 0, 1), border-color 0.32s cubic-bezier(0.32, 0.72, 0, 1), border-radius 0.42s cubic-bezier(0.32, 0.72, 0, 1); }",
+    ".sazumi-light .sazumi-orb { border-color: rgba(15, 23, 42, 0.19); background: rgba(15, 23, 42, 0.035); }",
+    ".sazumi-orb:focus-visible { border-color: var(--sazumi-accent, #30d158); }",
+    ".sazumi-row.sazumi-can-act .sazumi-left:hover .sazumi-orb.sazumi-interactive, .sazumi-orb.sazumi-interactive:hover { border-color: color-mix(in srgb, var(--sazumi-accent, #30d158) 72%, currentColor); background: color-mix(in srgb, var(--sazumi-accent, #30d158) 10%, transparent); }",
+    ".sazumi-orb.sazumi-pressing, .sazumi-orb.sazumi-interactive:active { transform: scale(0.89); transition-duration: 0.16s; }",
+    ".sazumi-orb.sazumi-checking { border-radius: 50%; border-color: transparent; background: transparent; }",
+    ".sazumi-orb.sazumi-verified { border-radius: 50%; border-color: var(--sazumi-accent, #30d158); background: var(--sazumi-accent, #30d158); animation: sazumi-spring-in 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards; }",
+    ".sazumi-orb.sazumi-blocked { border-radius: 50%; border-color: rgba(255, 69, 58, 0.55); background: rgba(255, 69, 58, 0.14); }",
+    ".sazumi-layer { grid-area: 1 / 1; display: grid; place-items: center; width: 100%; height: 100%; opacity: 0; transform: scale(0.62); pointer-events: none; transition: opacity 0.3s cubic-bezier(0.32, 0.72, 0, 1), transform 0.36s cubic-bezier(0.32, 0.72, 0, 1); }",
+    ".sazumi-orb.sazumi-checking .sazumi-layer-spin { opacity: 1; transform: scale(1); }",
+    ".sazumi-orb.sazumi-verified .sazumi-layer-chk { opacity: 1; transform: scale(1); }",
+    ".sazumi-orb.sazumi-blocked .sazumi-layer-err { opacity: 1; transform: scale(1); }",
+    ".sazumi-hold-ring { position: absolute; inset: -4px; width: 38px; height: 38px; pointer-events: none; transform: rotate(-90deg); opacity: 0; transition: opacity 0.24s ease; }",
+    ".sazumi-orb.sazumi-interactive.sazumi-hold-enabled .sazumi-hold-ring { opacity: 1; }",
+    ".sazumi-hold-ring circle { fill: none; stroke: var(--sazumi-accent, #30d158); stroke-width: 2.1; stroke-linecap: round; stroke-dasharray: 101; stroke-dashoffset: var(--sazumi-hold-off, 101); transition: stroke-dashoffset 0.05s linear; }",
+    ".sazumi-spin-svg { width: 24px; height: 24px; animation: sazumi-spin 1.04s linear infinite; }",
+    ".sazumi-spin-track { fill: none; stroke: currentColor; opacity: 0.13; stroke-width: 2.1; }",
+    ".sazumi-spin-arc { fill: none; stroke: var(--sazumi-accent, #30d158); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 66; stroke-dashoffset: 48; animation: sazumi-arc 1.38s cubic-bezier(0.4, 0, 0.2, 1) infinite; }",
+    ".sazumi-chk-svg { width: 15.5px; height: 15.5px; stroke: #ffffff; stroke-width: 2.55; stroke-linecap: round; stroke-linejoin: round; fill: none; }",
+    ".sazumi-chk-svg path { stroke-dasharray: 22; stroke-dashoffset: 22; transition: stroke-dashoffset 0.18s ease; }",
+    ".sazumi-orb.sazumi-verified .sazumi-chk-svg path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.38s 0.06s cubic-bezier(0.32, 0.72, 0, 1); }",
+    ".sazumi-err-svg { width: 13.5px; height: 13.5px; stroke: #ff453a; stroke-width: 2.45; stroke-linecap: round; fill: none; }",
+    ".sazumi-texts { display: flex; flex-direction: column; gap: 1.5px; min-width: 0; }",
+    ".sazumi-texts.sazumi-text-shift { animation: sazumi-text-glide 0.36s cubic-bezier(0.32, 0.72, 0, 1) forwards; }",
+    ".sazumi-title { font-size: 13.5px; font-weight: 600; letter-spacing: -0.014em; line-height: 1.24; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }",
+    ".sazumi-sub { font-size: 11.2px; font-weight: 450; opacity: 0.56; letter-spacing: -0.004em; line-height: 1.24; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }",
+    ".sazumi-brand { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 2.5px; flex-shrink: 0; padding-left: 13px; border-left: 1px solid rgba(255, 255, 255, 0.075); }",
+    ".sazumi-light .sazumi-brand { border-left-color: rgba(15, 23, 42, 0.08); }",
+    ".sazumi-brand-row { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.055em; text-transform: uppercase; opacity: 0.92; line-height: 1; }",
+    ".sazumi-brand-avatar { width: 15px; height: 15px; border-radius: 4.5px; object-fit: cover; display: block; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22); }",
+    ".sazumi-light .sazumi-brand-avatar { box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.14); }",
+    ".sazumi-domain { font-size: 9.5px; font-weight: 500; opacity: 0.44; line-height: 1.15; max-width: 112px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }",
+    ".sazumi-shake { animation: sazumi-shake-kf 0.4s cubic-bezier(0.32, 0.72, 0, 1); }",
     "@keyframes sazumi-spin { to { transform: rotate(360deg); } }",
-    "@keyframes sazumi-draw { to { stroke-dashoffset: 0; } }",
-    "@keyframes sazumi-pop { 0% { transform: scale(0.72); } 65% { transform: scale(1.1); } 100% { transform: scale(1); } }",
-    "@keyframes sazumi-sweep { to { transform: translateX(100%); } }",
-    "@keyframes sazumi-fade-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }",
-    "@keyframes sazumi-shake-kf { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(4px); } 30%, 50%, 70% { transform: translateX(-6px); } 40%, 60% { transform: translateX(6px); } }",
-    "@media (max-width: 480px) { .sazumi-row { padding: 14px 16px; gap: 10px; } .sazumi-gate-backdrop { padding: 12px 0 0; } .sazumi-gate-card { max-width: 100%; } .sazumi-gate-card .sazumi-row { padding: 18px 18px 24px; } .sazumi-title { font-size: 13.2px; } .sazumi-sub { font-size: 10.8px; } .sazumi-domain { max-width: 84px; } }"
+    "@keyframes sazumi-arc { 0% { stroke-dashoffset: 54; } 50% { stroke-dashoffset: 18; } 100% { stroke-dashoffset: 54; } }",
+    "@keyframes sazumi-spring-in { 0% { transform: scale(0.82); } 54% { transform: scale(1.06); } 100% { transform: scale(1); } }",
+    "@keyframes sazumi-text-glide { 0% { opacity: 0; transform: translate3d(0, 4.5px, 0); } 100% { opacity: 1; transform: translate3d(0, 0, 0); } }",
+    "@keyframes sazumi-backdrop-in { from { opacity: 0; } to { opacity: 1; } }",
+    "@keyframes sazumi-sheet-up { from { transform: translate3d(0, 104%, 0); } to { transform: translate3d(0, 0, 0); } }",
+    "@keyframes sazumi-shake-kf { 0%, 100% { transform: translate3d(0, 0, 0); } 20% { transform: translate3d(-4px, 0, 0); } 40% { transform: translate3d(4px, 0, 0); } 60% { transform: translate3d(-2.5px, 0, 0); } 80% { transform: translate3d(1.5px, 0, 0); } }",
+    "@media (max-width: 480px) { .sazumi-row { min-height: 58px; padding: 12px 15px; gap: 10px; } .sazumi-variant-pill .sazumi-row { padding: 11px 17px 11px 13px; } .sazumi-left { gap: 10px; } .sazumi-orb { width: 28px; height: 28px; border-radius: 9px; } .sazumi-hold-ring { width: 36px; height: 36px; } .sazumi-gate-backdrop { padding: 12px 0 0; } .sazumi-gate-card { max-width: 100%; } .sazumi-gate-card .sazumi-row { padding: 16px 18px calc(22px + env(safe-area-inset-bottom, 0px)); } .sazumi-title { font-size: 13px; } .sazumi-sub { font-size: 10.8px; } .sazumi-brand { padding-left: 10px; } .sazumi-domain { max-width: 82px; } }",
+    "@media (max-width: 350px) { .sazumi-domain { display: none; } }",
+    "@media (prefers-reduced-motion: reduce) { .sazumi-texts.sazumi-text-shift, .sazumi-orb.sazumi-verified, .sazumi-gate-card { animation: none; } }"
   ].join("\n");
 
   const sazumi_defaults = {
@@ -957,7 +995,7 @@
     sazumi_style_el.textContent = sazumi_shadow_css;
     sazumi_shadow.appendChild(sazumi_style_el);
 
-    const sazumi_glass = sazumi_doc.createElement("div");
+    const sazumi_surface = sazumi_doc.createElement("div");
     const sazumi_resolved_theme = sazumi_cfg.sazumi_theme === "auto"
       ? (sazumi_cfg.sazumi_adapt_host ? sazumi_host_ctx.sazumi_theme : "dark")
       : sazumi_cfg.sazumi_theme;
@@ -965,29 +1003,25 @@
       ? (sazumi_cfg.sazumi_adapt_host ? sazumi_host_ctx.sazumi_accent : "#30d158")
       : sazumi_cfg.sazumi_accent;
 
-    sazumi_glass.className = "ios-liquid-glass sazumi-variant-" + sazumi_cfg.sazumi_variant + (sazumi_resolved_theme === "light" ? " sazumi-light" : "");
-    sazumi_glass.style.setProperty("--sazumi-accent", sazumi_resolved_accent);
+    sazumi_surface.className = "sazumi-surface sazumi-variant-" + sazumi_cfg.sazumi_variant + (sazumi_resolved_theme === "light" ? " sazumi-light" : "");
+    sazumi_surface.style.setProperty("--sazumi-accent", sazumi_resolved_accent);
     if (sazumi_cfg.sazumi_radius) {
-      sazumi_glass.style.borderRadius = sazumi_cfg.sazumi_radius;
+      sazumi_surface.style.borderRadius = sazumi_cfg.sazumi_radius;
     }
 
     let sazumi_backdrop = null;
     if (sazumi_is_gate) {
       sazumi_backdrop = sazumi_doc.createElement("div");
       sazumi_backdrop.className = "sazumi-gate-backdrop" + (sazumi_resolved_theme === "light" ? " sazumi-light-bg" : "");
-      sazumi_glass.classList.add("sazumi-gate-card");
+      sazumi_surface.classList.add("sazumi-gate-card");
       const sazumi_handle = sazumi_doc.createElement("div");
       sazumi_handle.className = "sazumi-handle";
-      sazumi_glass.appendChild(sazumi_handle);
-      sazumi_backdrop.appendChild(sazumi_glass);
+      sazumi_surface.appendChild(sazumi_handle);
+      sazumi_backdrop.appendChild(sazumi_surface);
       sazumi_shadow.appendChild(sazumi_backdrop);
     } else {
-      sazumi_shadow.appendChild(sazumi_glass);
+      sazumi_shadow.appendChild(sazumi_surface);
     }
-
-    const sazumi_shimmer = sazumi_doc.createElement("div");
-    sazumi_shimmer.className = "sazumi-shimmer";
-    sazumi_glass.appendChild(sazumi_shimmer);
 
     const sazumi_row = sazumi_doc.createElement("div");
     sazumi_row.className = "sazumi-row";
@@ -999,6 +1033,12 @@
     sazumi_orb.type = "button";
     sazumi_orb.className = "sazumi-orb sazumi-checking";
     sazumi_orb.setAttribute("aria-label", sazumi_copy.sazumi_prompt);
+    sazumi_orb.innerHTML = [
+      '<svg class="sazumi-hold-ring" viewBox="0 0 38 38"><circle cx="19" cy="19" r="16"></circle></svg>',
+      '<span class="sazumi-layer sazumi-layer-spin"><svg class="sazumi-spin-svg" viewBox="0 0 28 28"><circle class="sazumi-spin-track" cx="14" cy="14" r="10.5"></circle><circle class="sazumi-spin-arc" cx="14" cy="14" r="10.5"></circle></svg></span>',
+      '<span class="sazumi-layer sazumi-layer-chk"><svg class="sazumi-chk-svg" viewBox="0 0 24 24"><path d="M5.2 12.6l4.4 4.4L18.8 7.6"></path></svg></span>',
+      '<span class="sazumi-layer sazumi-layer-err"><svg class="sazumi-err-svg" viewBox="0 0 24 24"><path d="M7.5 7.5l9 9M16.5 7.5l-9 9"></path></svg></span>'
+    ].join("");
 
     const sazumi_texts = sazumi_doc.createElement("div");
     sazumi_texts.className = "sazumi-texts";
@@ -1035,7 +1075,7 @@
       sazumi_row.appendChild(sazumi_brand_el);
     }
 
-    sazumi_glass.appendChild(sazumi_row);
+    sazumi_surface.appendChild(sazumi_row);
 
     const sazumi_state = {
       sazumi_id: sazumi_id,
@@ -1070,52 +1110,67 @@
     function sazumi_apply_theme(sazumi_next_theme) {
       const sazumi_t = sazumi_next_theme === "auto" ? sazumi_detect_host_context().sazumi_theme : sazumi_next_theme;
       if (sazumi_t === "light") {
-        sazumi_glass.classList.add("sazumi-light");
+        sazumi_surface.classList.add("sazumi-light");
         if (sazumi_backdrop) sazumi_backdrop.classList.add("sazumi-light-bg");
       } else {
-        sazumi_glass.classList.remove("sazumi-light");
+        sazumi_surface.classList.remove("sazumi-light");
         if (sazumi_backdrop) sazumi_backdrop.classList.remove("sazumi-light-bg");
       }
     }
 
     function sazumi_pulse_shake() {
-      sazumi_glass.classList.remove("sazumi-shake");
-      void sazumi_glass.offsetWidth;
-      sazumi_glass.classList.add("sazumi-shake");
+      sazumi_surface.classList.remove("sazumi-shake");
+      void sazumi_surface.offsetWidth;
+      sazumi_surface.classList.add("sazumi-shake");
     }
 
     function sazumi_render_ui(sazumi_phase, sazumi_custom_title, sazumi_custom_sub) {
+      const sazumi_prev_phase = sazumi_state.sazumi_status;
       sazumi_state.sazumi_status = sazumi_phase;
-      sazumi_glass.classList.remove("sazumi-done");
+      sazumi_surface.classList.remove("sazumi-done");
+      sazumi_row.classList.remove("sazumi-can-act");
       sazumi_orb.className = "sazumi-orb";
+      sazumi_orb.style.setProperty("--sazumi-hold-off", "101");
+
+      let sazumi_next_title = "";
+      let sazumi_next_sub = "";
 
       if (sazumi_phase === "checking") {
         sazumi_orb.classList.add("sazumi-checking");
-        sazumi_orb.innerHTML = '<svg class="sazumi-spin-svg" viewBox="0 0 28 28"><circle cx="14" cy="14" r="11"></circle></svg>';
-        sazumi_title_el.textContent = sazumi_custom_title || sazumi_copy.sazumi_checking;
-        sazumi_sub_el.textContent = sazumi_custom_sub || sazumi_copy.sazumi_checking_sub;
+        sazumi_next_title = sazumi_custom_title || sazumi_copy.sazumi_checking;
+        sazumi_next_sub = sazumi_custom_sub || sazumi_copy.sazumi_checking_sub;
       } else if (sazumi_phase === "interactive" || sazumi_phase === "expired") {
+        sazumi_row.classList.add("sazumi-can-act");
         sazumi_orb.classList.add("sazumi-interactive");
-        sazumi_orb.innerHTML = sazumi_cfg.sazumi_hold_ms > 0
-          ? '<svg class="sazumi-hold-ring" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16.8"></circle></svg>'
-          : "";
-        sazumi_title_el.textContent = sazumi_phase === "expired"
+        if (sazumi_cfg.sazumi_hold_ms > 0) {
+          sazumi_orb.classList.add("sazumi-hold-enabled");
+        }
+        sazumi_next_title = sazumi_phase === "expired"
           ? sazumi_copy.sazumi_expired
           : (sazumi_cfg.sazumi_hold_ms > 0 ? sazumi_copy.sazumi_hold_prompt : sazumi_copy.sazumi_prompt);
-        sazumi_sub_el.textContent = sazumi_phase === "expired" ? sazumi_copy.sazumi_expired_sub : sazumi_copy.sazumi_prompt_sub;
+        sazumi_next_sub = sazumi_phase === "expired"
+          ? sazumi_copy.sazumi_expired_sub
+          : (sazumi_cfg.sazumi_hold_ms > 0 ? sazumi_copy.sazumi_hold_sub : sazumi_copy.sazumi_prompt_sub);
       } else if (sazumi_phase === "verified") {
         sazumi_orb.classList.add("sazumi-verified");
-        sazumi_orb.innerHTML = '<svg class="sazumi-chk-svg" viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5"></path></svg>';
-        sazumi_title_el.textContent = sazumi_copy.sazumi_verified;
-        sazumi_sub_el.textContent = sazumi_copy.sazumi_verified_sub;
-        sazumi_glass.classList.add("sazumi-done");
+        sazumi_next_title = sazumi_copy.sazumi_verified;
+        sazumi_next_sub = sazumi_copy.sazumi_verified_sub;
+        sazumi_surface.classList.add("sazumi-done");
       } else if (sazumi_phase === "blocked") {
         sazumi_orb.classList.add("sazumi-blocked");
-        sazumi_orb.innerHTML = '<svg class="sazumi-err-svg" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"></path></svg>';
-        sazumi_title_el.textContent = sazumi_custom_title || sazumi_copy.sazumi_blocked;
-        sazumi_sub_el.textContent = sazumi_custom_sub || sazumi_copy.sazumi_blocked_sub;
+        sazumi_next_title = sazumi_custom_title || sazumi_copy.sazumi_blocked;
+        sazumi_next_sub = sazumi_custom_sub || sazumi_copy.sazumi_blocked_sub;
         sazumi_pulse_shake();
       }
+
+      if (sazumi_prev_phase !== "idle" && sazumi_prev_phase !== sazumi_phase) {
+        sazumi_texts.classList.remove("sazumi-text-shift");
+        void sazumi_texts.offsetWidth;
+        sazumi_texts.classList.add("sazumi-text-shift");
+      }
+
+      sazumi_title_el.textContent = sazumi_next_title;
+      sazumi_sub_el.textContent = sazumi_next_sub;
     }
 
     async function sazumi_fetch_or_create_challenge(sazumi_extra_bits) {
@@ -1227,9 +1282,9 @@
               if (sazumi_backdrop && sazumi_backdrop.parentNode) {
                 sazumi_backdrop.style.display = "none";
               }
-            }, 340);
+            }, 390);
           }
-        }, 620);
+        }, 580);
       }
 
       clearTimeout(sazumi_state.sazumi_expire_timer);
@@ -1391,13 +1446,23 @@
       }
     }
 
-    sazumi_orb.addEventListener("pointerdown", function (sazumi_ev) {
+    function sazumi_cancel_press() {
+      sazumi_orb.classList.remove("sazumi-pressing");
+      if (sazumi_cfg.sazumi_hold_ms > 0 && sazumi_state.sazumi_down_ts) {
+        sazumi_state.sazumi_down_ts = 0;
+        sazumi_orb.style.setProperty("--sazumi-hold-off", "101");
+      }
+    }
+
+    sazumi_left.addEventListener("pointerdown", function (sazumi_ev) {
       if (sazumi_state.sazumi_status !== "interactive" && sazumi_state.sazumi_status !== "expired") return;
+      if (sazumi_ev.button && sazumi_ev.button !== 0) return;
       if (!sazumi_ev.isTrusted) {
         sazumi_fail_block("synthetic_pointerdown");
         return;
       }
       sazumi_state.sazumi_down_ts = sazumi_native.sazumi_now();
+      sazumi_orb.classList.add("sazumi-pressing");
 
       if (sazumi_cfg.sazumi_hold_ms > 0) {
         const sazumi_req = sazumi_cfg.sazumi_hold_ms;
@@ -1405,9 +1470,10 @@
           if (!sazumi_state.sazumi_down_ts) return;
           const sazumi_elap = sazumi_native.sazumi_now() - sazumi_state.sazumi_down_ts;
           const sazumi_pct = Math.min(1, sazumi_elap / sazumi_req);
-          sazumi_orb.style.setProperty("--sazumi-hold-off", String(Math.round(106 * (1 - sazumi_pct))));
+          sazumi_orb.style.setProperty("--sazumi-hold-off", String(Math.round(101 * (1 - sazumi_pct))));
           if (sazumi_pct >= 1) {
             sazumi_state.sazumi_down_ts = 0;
+            sazumi_orb.classList.remove("sazumi-pressing");
             sazumi_handle_user_trigger(sazumi_ev, sazumi_elap, false);
           } else {
             sazumi_state.sazumi_hold_raf = sazumi_native.sazumi_raf(sazumi_tick);
@@ -1417,8 +1483,10 @@
       }
     });
 
-    sazumi_orb.addEventListener("pointerup", function (sazumi_ev) {
+    sazumi_left.addEventListener("pointerup", function (sazumi_ev) {
+      sazumi_orb.classList.remove("sazumi-pressing");
       if (sazumi_state.sazumi_status !== "interactive" && sazumi_state.sazumi_status !== "expired") return;
+      if (sazumi_ev.button && sazumi_ev.button !== 0) return;
       if (!sazumi_ev.isTrusted) {
         sazumi_fail_block("synthetic_pointerup");
         return;
@@ -1426,18 +1494,14 @@
       const sazumi_held = sazumi_state.sazumi_down_ts ? (sazumi_native.sazumi_now() - sazumi_state.sazumi_down_ts) : 0;
       sazumi_state.sazumi_down_ts = 0;
       if (sazumi_cfg.sazumi_hold_ms > 0) {
-        sazumi_orb.style.setProperty("--sazumi-hold-off", "106");
+        sazumi_orb.style.setProperty("--sazumi-hold-off", "101");
         return;
       }
       sazumi_handle_user_trigger(sazumi_ev, sazumi_held, false);
     });
 
-    sazumi_orb.addEventListener("pointerleave", function () {
-      if (sazumi_cfg.sazumi_hold_ms > 0 && sazumi_state.sazumi_down_ts) {
-        sazumi_state.sazumi_down_ts = 0;
-        sazumi_orb.style.setProperty("--sazumi-hold-off", "106");
-      }
-    });
+    sazumi_left.addEventListener("pointerleave", sazumi_cancel_press);
+    sazumi_left.addEventListener("pointercancel", sazumi_cancel_press);
 
     sazumi_orb.addEventListener("click", function (sazumi_ev) {
       if (!sazumi_ev.isTrusted) {
@@ -1459,7 +1523,7 @@
       sazumi_is_verified: function () { return Boolean(sazumi_state.sazumi_token); },
       sazumi_get_telemetry: function () { return sazumi_state.sazumi_telemetry; },
       sazumi_set_theme: function (sazumi_t) { sazumi_apply_theme(sazumi_t); },
-      sazumi_set_accent: function (sazumi_c) { sazumi_glass.style.setProperty("--sazumi-accent", sazumi_c); },
+      sazumi_set_accent: function (sazumi_c) { sazumi_surface.style.setProperty("--sazumi-accent", sazumi_c); },
       sazumi_reset: function () {
         clearTimeout(sazumi_state.sazumi_expire_timer);
         sazumi_state.sazumi_token = null;

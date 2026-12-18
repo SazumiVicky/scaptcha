@@ -1,3 +1,4 @@
+.sazumi-surface,
 .ios-liquid-glass,
 .sazumi-liquid-glass {
   position: relative;
@@ -12,11 +13,13 @@
   font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   overflow: hidden;
   transition:
-    background 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-    border-radius 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    background 0.36s cubic-bezier(0.32, 0.72, 0, 1),
+    box-shadow 0.36s cubic-bezier(0.32, 0.72, 0, 1),
+    border-radius 0.4s cubic-bezier(0.32, 0.72, 0, 1),
+    color 0.28s ease;
 }
 
+.sazumi-surface::before,
 .ios-liquid-glass::before,
 .sazumi-liquid-glass::before {
   content: "";
@@ -37,8 +40,10 @@
   pointer-events: none;
 }
 
+.sazumi-surface.sazumi-light,
 .ios-liquid-glass.sazumi-light,
 .sazumi-liquid-glass.sazumi-light,
+html[data-theme="light"] .sazumi-surface,
 html[data-theme="light"] .ios-liquid-glass,
 html[data-theme="light"] .sazumi-liquid-glass {
   background: rgba(255, 255, 255, 0.94);
@@ -48,8 +53,10 @@ html[data-theme="light"] .sazumi-liquid-glass {
     inset 0 14px 28px rgba(15, 23, 42, 0.02);
 }
 
+.sazumi-surface.sazumi-light::before,
 .ios-liquid-glass.sazumi-light::before,
 .sazumi-liquid-glass.sazumi-light::before,
+html[data-theme="light"] .sazumi-surface::before,
 html[data-theme="light"] .ios-liquid-glass::before,
 html[data-theme="light"] .sazumi-liquid-glass::before {
   background: linear-gradient(
@@ -60,17 +67,26 @@ html[data-theme="light"] .sazumi-liquid-glass::before {
   );
 }
 
+.sazumi-surface.sazumi-variant-card,
 .ios-liquid-glass.sazumi-variant-card,
 .sazumi-liquid-glass.sazumi-variant-card {
   border-radius: 24px;
 }
 
+.sazumi-surface.sazumi-variant-sheet,
 .ios-liquid-glass.sazumi-variant-sheet,
 .sazumi-liquid-glass.sazumi-variant-sheet {
   border-radius: 34px 34px 0 0;
 }
 
+.sazumi-surface.sazumi-variant-pill,
 .ios-liquid-glass.sazumi-variant-pill,
 .sazumi-liquid-glass.sazumi-variant-pill {
   border-radius: 999px;
+}
+
+.sazumi-surface.sazumi-variant-compact,
+.ios-liquid-glass.sazumi-variant-compact,
+.sazumi-liquid-glass.sazumi-variant-compact {
+  border-radius: 20px;
 }

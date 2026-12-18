@@ -1,7 +1,7 @@
 {
   "name": "scaptcha",
   "version": "1.0.0",
-  "description": "Sazumi dynamic anti-bot, anti-DDoS, and anti-scraping verification engine with SHA-256 Proof-of-Work and Liquid Glass UI.",
+  "description": "Sazumi dynamic anti-bot, anti-DDoS, and anti-scraping verification engine with SHA-256 Proof-of-Work and hardware attestation.",
   "author": "SazumiVicky",
   "license": "MIT",
   "repository": {
@@ -39,6 +39,6 @@
     "anti-ddos",
     "anti-scraping",
     "proof-of-work",
-    "liquid-glass"
+    "hardware-attestation"
   ]
 }
