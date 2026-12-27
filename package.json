@@ -1,7 +1,7 @@
 {
   "name": "scaptcha",
-  "version": "1.0.0",
-  "description": "Sazumi dynamic anti-bot, anti-DDoS, and anti-scraping verification engine with SHA-256 Proof-of-Work and hardware attestation.",
+  "version": "2.0.0",
+  "description": "Sazumi invisible captcha with server-chosen browser tasks, SHA-256 proof-of-work, server-side risk scoring, and single-use tokens.",
   "author": "SazumiVicky",
   "license": "MIT",
   "repository": {
@@ -21,7 +21,8 @@
       "default": "./client/captcha.js"
     },
     "./server": "./server/server.js",
-    "./css": "./css/captcha.css"
+    "./css": "./css/captcha.css",
+    "./server/policy": "./server/policy.js"
   },
   "files": [
     "client",
@@ -30,15 +31,18 @@
     "demo",
     "README.md"
   ],
+  "scripts": {
+    "test": "node --test \"test/*.test.js\""
+  },
+  "engines": {
+    "node": ">=22"
+  },
   "keywords": [
     "scaptcha",
     "sazumi",
     "captcha",
     "security",
     "anti-bot",
-    "anti-ddos",
-    "anti-scraping",
-    "proof-of-work",
-    "hardware-attestation"
+    "proof-of-work"
   ]
 }

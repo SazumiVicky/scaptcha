@@ -1185,7 +1185,7 @@
         <a class="sazumi-brand" href="#overview">
           <img src="https://avatars.githubusercontent.com/u/75471215?v=4" alt="SAZUMI" />
           <span>SAZUMI</span>
-          <span class="sazumi-ver">v1.0</span>
+          <span class="sazumi-ver">v2.0</span>
         </a>
 
         <nav class="sazumi-links">
@@ -1232,9 +1232,9 @@
   <section class="sazumi-hero" id="overview">
     <div class="sazumi-container sazumi-hero-grid">
       <div>
-        <h1>Keep bots out without slowing real users down.</h1>
+        <h1>Slow bots down, not your visitors.</h1>
         <p class="sazumi-hero-lead">
-          Sazumi checks browser integrity, device signals, and a background SHA-256 work proof before issuing a token. Real people verify automatically in milliseconds, while headless scripts, scrapers, and DDoS floods get dropped.
+          Sazumi runs a few short browser tasks and a SHA-256 work proof in the background. Your server checks the results and issues a single-use token. This makes automated traffic more expensive, but it does not prove that a visitor is human.
         </p>
 
         <div class="sazumi-cta-row">
@@ -1245,15 +1245,15 @@
 
         <div class="sazumi-benchmarks">
           <div>
-            <div class="sazumi-bench-v" id="sazumi_hero_ms">~48 ms</div>
-            <div class="sazumi-bench-k">Avg Solve Time</div>
+            <div class="sazumi-bench-v" id="sazumi_hero_ms">-- ms</div>
+            <div class="sazumi-bench-k">Solve Time Here</div>
           </div>
           <div>
             <div class="sazumi-bench-v">SHA-256</div>
             <div class="sazumi-bench-k">Worker Proof</div>
           </div>
           <div>
-            <div class="sazumi-bench-v">0 KB</div>
+            <div class="sazumi-bench-v">0</div>
             <div class="sazumi-bench-k">Dependencies</div>
           </div>
           <div>
@@ -1273,19 +1273,20 @@
         </div>
 
         <div id="sazumi_hero_mount"></div>
+        <p id="sazumi_demo_notice" style="margin:12px 0 0;font-size:13px;line-height:1.5;color:var(--sazumi-muted);"><strong style="color:var(--sazumi-text);">Static demo, no protection.</strong> The server here is simulated inside your browser. Every token on this page is fake and must be rejected by a real backend.</p>
 
         <div class="sazumi-preview-meta">
           <div class="sazumi-meta-line">
-            <span class="sazumi-meta-k">Trust</span>
-            <span class="sazumi-meta-v" id="sazumi_hero_trust">Checking device...</span>
+            <span class="sazumi-meta-k">Thread</span>
+            <span class="sazumi-meta-v" id="sazumi_hero_trust">Waiting...</span>
           </div>
           <div class="sazumi-meta-line">
             <span class="sazumi-meta-k">SHA-256</span>
             <span class="sazumi-meta-v" id="sazumi_hero_hash">Solving nonce...</span>
           </div>
           <div class="sazumi-meta-line">
-            <span class="sazumi-meta-k">Device</span>
-            <span class="sazumi-meta-v" id="sazumi_hero_fp">Reading browser signals...</span>
+            <span class="sazumi-meta-k">Server</span>
+            <span class="sazumi-meta-v" id="sazumi_hero_fp">Simulated, no protection</span>
           </div>
         </div>
       </div>
@@ -1297,9 +1298,9 @@
       <div class="sazumi-sec-head">
         <div>
           <span class="sazumi-label-tag">How It Works</span>
-          <h2>Built to stop automated traffic.</h2>
+          <h2>Your server decides, not the browser.</h2>
         </div>
-        <p>Checks run locally inside an isolated browser thread and verify in constant time on your backend.</p>
+        <p>The browser only returns raw task results. Your server checks them, scores the risk, and applies quotas.</p>
       </div>
 
       <div class="sazumi-features-grid">
@@ -1309,7 +1310,7 @@
             <svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path></svg>
           </div>
           <h3>Background SHA-256 Work</h3>
-          <p>Runs a lightweight hash puzzle inside a Web Worker so the page stays smooth at 60/120fps, while making high-volume requests expensive to run at scale.</p>
+          <p>Solves a small hash problem in a Web Worker, so the page stays responsive. One visitor barely notices it, but it adds up for thousands of requests.</p>
         </article>
 
         <article class="sazumi-surface sazumi-surface-card sazumi-feat-card">
@@ -1318,7 +1319,7 @@
             <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
           </div>
           <h3>Closed Shadow DOM</h3>
-          <p>Renders inside a closed shadow root and locks native browser references on load, keeping scrapers from querying or clicking internal elements.</p>
+          <p>Renders inside a closed shadow root so page styles and scripts do not interfere with the widget. This is isolation, not a security boundary.</p>
         </article>
 
         <article class="sazumi-surface sazumi-surface-card sazumi-feat-card">
@@ -1326,8 +1327,8 @@
             <span>03</span>
             <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect></svg>
           </div>
-          <h3>Headless Detection</h3>
-          <p>Flags WebDriver prototype overrides, ChromeDriver variables, Playwright hooks, software WebGL renderers, and synthetic click events.</p>
+          <h3>Server-Chosen Tasks</h3>
+          <p>Each challenge mixes random layout, text, Canvas, event loop, and Worker tasks. The server checks the raw results and never trusts a score from the browser.</p>
         </article>
 
         <article class="sazumi-surface sazumi-surface-card sazumi-feat-card">
@@ -1335,8 +1336,8 @@
             <span>04</span>
             <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
           </div>
-          <h3>Adaptive &amp; Tactile Flow</h3>
-          <p>Genuine visitors verify automatically in Managed Mode, while interactive and press-and-hold modes respond across the full prompt row with spring physics.</p>
+          <h3>No Clicks by Default</h3>
+          <p>Most visitors pass in Managed Mode without doing anything. Click, press-and-hold, and slider puzzle modes are there if you want an extra step.</p>
         </article>
 
         <article class="sazumi-surface sazumi-surface-card sazumi-feat-card">
@@ -1345,7 +1346,7 @@
             <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
           </div>
           <h3>Host Theme Sync</h3>
-          <p>Picks up your domain, accent color, and dark or light mode automatically, updating live whenever your site switches themes.</p>
+          <p>Picks up dark or light mode automatically, updating live whenever your site switches themes.</p>
         </article>
 
         <article class="sazumi-surface sazumi-surface-card sazumi-feat-card">
@@ -1353,31 +1354,31 @@
             <span>06</span>
             <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
           </div>
-          <h3>HMAC Server Verification</h3>
-          <p>Signs challenges on your backend with HMAC-SHA256, prevents single-use token replay, and checks proof hashes in a single step.</p>
+          <h3>Single-Use Tokens</h3>
+          <p>Issues random 256-bit tokens bound to site, action, hostname, IP, and session. Only a hash is stored, and each token redeems once.</p>
         </article>
       </div>
 
       <div class="sazumi-flow-row">
         <div class="sazumi-flow-step">
           <span>01</span>
-          <h4>Check Environment</h4>
-          <p>Audits browser APIs and hardware capabilities as soon as the page loads.</p>
+          <h4>Request Challenge</h4>
+          <p>Your server creates a single-use challenge with random tasks.</p>
         </div>
         <div class="sazumi-flow-step">
           <span>02</span>
           <h4>Solve Work Proof</h4>
-          <p>Finds a matching SHA-256 nonce inside a dedicated background Worker.</p>
+          <p>Runs the tasks and finds a matching SHA-256 nonce in the background.</p>
         </div>
         <div class="sazumi-flow-step">
           <span>03</span>
           <h4>Issue Token</h4>
-          <p>Fills your form input and unlocks guarded page content automatically.</p>
+          <p>Your server checks the results. If the risk is low, the widget puts the token in your form.</p>
         </div>
         <div class="sazumi-flow-step">
           <span>04</span>
           <h4>Verify on Server</h4>
-          <p>Confirms the HMAC signature, expiry, and hash once per submission.</p>
+          <p>Redeems the token once and checks its action, hostname, IP, and session.</p>
         </div>
       </div>
     </div>
@@ -1390,7 +1391,7 @@
           <span class="sazumi-label-tag">Playground</span>
           <h2>Try the widget live.</h2>
         </div>
-        <p>Switch modes, border shapes, difficulty bits, and themes to see how it behaves on your page.</p>
+        <p>Switch modes, themes, colors, and difficulty to see how it behaves. The server on this page is simulated.</p>
       </div>
 
       <div class="sazumi-playground-grid">
@@ -1399,7 +1400,7 @@
             <span class="sazumi-status-readout" id="sazumi_status_text">Running verification...</span>
             <div class="sazumi-btn-group">
               <button type="button" class="sazumi-rim-btn sazumi-btn-sm" id="sazumi_btn_gate">Gate Overlay</button>
-              <button type="button" class="sazumi-rim-btn sazumi-btn-sm" id="sazumi_btn_validate">Check Proof</button>
+              <button type="button" class="sazumi-rim-btn sazumi-btn-sm" id="sazumi_btn_validate">Check Token</button>
               <button type="button" class="sazumi-rim-btn sazumi-btn-sm" id="sazumi_btn_copy_tok">Copy Token</button>
               <button type="button" class="sazumi-rim-btn sazumi-btn-sm sazumi-btn-highlight" id="sazumi_btn_reset">Reset</button>
             </div>
@@ -1411,13 +1412,13 @@
 
           <div class="sazumi-guard-line">
             <span>Protected content sample (blurred until verified)</span>
-            <code class="sazumi-guard-secret" id="sazumi_protected_payload">szm_live_98f4c1e07b2a6d39c4e1a805</code>
+            <code class="sazumi-guard-secret" id="sazumi_protected_payload">sample_98f4c1e07b2a6d39c4e1a805</code>
           </div>
 
           <div class="sazumi-surface sazumi-surface-card sazumi-telemetry-panel">
             <div class="sazumi-tel-stats">
               <div>
-                <div class="sazumi-tel-k">Trust</div>
+                <div class="sazumi-tel-k">Thread</div>
                 <div class="sazumi-tel-v" id="sazumi_m_trust">--</div>
               </div>
               <div>
@@ -1440,7 +1441,7 @@
                 <span class="sazumi-tel-rv" id="sazumi_m_hash">Waiting...</span>
               </div>
               <div class="sazumi-tel-row">
-                <span class="sazumi-tel-rk">Device Fingerprint</span>
+                <span class="sazumi-tel-rk">Hostname</span>
                 <span class="sazumi-tel-rv" id="sazumi_m_fp">Waiting...</span>
               </div>
               <div class="sazumi-tel-row">
@@ -1464,14 +1465,15 @@
               <button type="button" class="sazumi-opt-btn" data-val="interactive">Interactive</button>
               <button type="button" class="sazumi-opt-btn" data-val="hold">Press &amp; Hold</button>
               <button type="button" class="sazumi-opt-btn" data-val="non-interactive">Silent</button>
+              <button type="button" class="sazumi-opt-btn" data-val="puzzle" style="grid-column:1/-1;">Puzzle</button>
             </div>
           </div>
 
           <div class="sazumi-ctrl-group">
-            <div class="sazumi-ctrl-title"><span>Border Shape</span></div>
+            <div class="sazumi-ctrl-title"><span>Variant (same design in v2)</span></div>
             <div class="sazumi-seg-2" data-prop="sazumi_variant">
-              <button type="button" class="sazumi-opt-btn sazumi-active" data-val="sheet">Sheet (34px)</button>
-              <button type="button" class="sazumi-opt-btn" data-val="card">Card (24px)</button>
+              <button type="button" class="sazumi-opt-btn sazumi-active" data-val="sheet">Sheet</button>
+              <button type="button" class="sazumi-opt-btn" data-val="card">Card</button>
               <button type="button" class="sazumi-opt-btn" data-val="pill">Capsule</button>
               <button type="button" class="sazumi-opt-btn" data-val="compact">Compact</button>
             </div>
@@ -1495,18 +1497,8 @@
           </div>
 
           <div class="sazumi-ctrl-group">
-            <div class="sazumi-ctrl-title"><span>Strictness</span></div>
-            <div class="sazumi-seg-2" data-prop="sazumi_sensitivity">
-              <button type="button" class="sazumi-opt-btn" data-val="low">Low</button>
-              <button type="button" class="sazumi-opt-btn sazumi-active" data-val="balanced">Balanced</button>
-              <button type="button" class="sazumi-opt-btn" data-val="strict">Strict</button>
-              <button type="button" class="sazumi-opt-btn" data-val="fortress">Fortress</button>
-            </div>
-          </div>
-
-          <div class="sazumi-ctrl-group">
             <div class="sazumi-ctrl-title">
-              <span>Difficulty</span>
+              <span>Difficulty (demo only)</span>
               <span class="sazumi-mono-small" id="sazumi_diff_readout">13 bits</span>
             </div>
             <div class="sazumi-range-wrap">
@@ -1537,9 +1529,9 @@
       <div class="sazumi-sec-head">
         <div>
           <span class="sazumi-label-tag">Integration</span>
-          <h2>Load directly from GitHub.</h2>
+          <h2>Add it to your site.</h2>
         </div>
-        <p>Drop the script into any HTML page, import as an ES module, or validate tokens on your Node.js server.</p>
+        <p>You need both the widget and the server module. Replace COMMIT_SHA and SRI_HASH with the values from the README before you publish.</p>
       </div>
 
       <div class="sazumi-surface sazumi-surface-card sazumi-code-panel">
@@ -1563,20 +1555,20 @@
           <span class="sazumi-label-tag">FAQ</span>
           <h2>Questions &amp; answers.</h2>
         </div>
-        <p>Details on performance, headless browser detection, and backend setup.</p>
+        <p>What it does, what it does not do, and how to set it up.</p>
       </div>
 
       <div class="sazumi-faq-cols" id="sazumi_faq_root">
         <div class="sazumi-faq-stack">
           <div class="sazumi-surface sazumi-surface-card sazumi-faq-item sazumi-open">
             <button type="button" class="sazumi-faq-trigger" aria-expanded="true">
-              <span>How does it verify users without image puzzles?</span>
+              <span>How does it check visitors without a puzzle?</span>
               <span class="sazumi-faq-icon">+</span>
             </button>
             <div class="sazumi-faq-collapse">
               <div class="sazumi-faq-inner">
                 <div class="sazumi-faq-copy">
-                  It checks browser API integrity, WebGL and Canvas hardware signals, natural pointer or touch timing, and a fast SHA-256 hash puzzle in the background. Normal visitors pass automatically in Managed Mode.
+                  The server picks random browser tasks and a SHA-256 work proof, then checks the raw results itself. Normal visitors pass automatically in Managed Mode. A slider puzzle exists as an optional mode, and you can try it in the Playground.
                 </div>
               </div>
             </div>
@@ -1584,13 +1576,13 @@
 
           <div class="sazumi-surface sazumi-surface-card sazumi-faq-item">
             <button type="button" class="sazumi-faq-trigger" aria-expanded="false">
-              <span>How does the SHA-256 work proof help during DDoS spikes?</span>
+              <span>Does the SHA-256 work proof stop DDoS attacks?</span>
               <span class="sazumi-faq-icon">+</span>
             </button>
             <div class="sazumi-faq-collapse">
               <div class="sazumi-faq-inner">
                 <div class="sazumi-faq-copy">
-                  A single browser solves a 13 to 17 bit puzzle in tens of milliseconds inside a Web Worker, while an attacker sending thousands of requests per second burns heavy CPU cycles and triggers higher difficulty per IP.
+                  No. It adds CPU cost to every attempt, from 16 to 20 bits as risk grows, but it cannot absorb a network-level attack. Server quotas per IP, session, site, and action do most of the limiting.
                 </div>
               </div>
             </div>
@@ -1604,7 +1596,7 @@
             <div class="sazumi-faq-collapse">
               <div class="sazumi-faq-inner">
                 <div class="sazumi-faq-copy">
-                  Command-line scripts written in curl or Python skip your frontend altogether. Adding server/server.js enforces HMAC-SHA256 signed challenges, hostname checks, and single-use replay protection on your API routes.
+                  Command-line scripts written in curl or Python skip your frontend altogether. The server module creates every challenge, checks the results, and redeems single-use tokens. Without it the widget gives no protection.
                 </div>
               </div>
             </div>
@@ -1614,13 +1606,13 @@
         <div class="sazumi-faq-stack">
           <div class="sazumi-surface sazumi-surface-card sazumi-faq-item sazumi-open">
             <button type="button" class="sazumi-faq-trigger" aria-expanded="true">
-              <span>Can headless browsers or scrapers click through it?</span>
+              <span>Can a bot still get through?</span>
               <span class="sazumi-faq-icon">+</span>
             </button>
             <div class="sazumi-faq-collapse">
               <div class="sazumi-faq-inner">
                 <div class="sazumi-faq-copy">
-                  The UI lives inside a Closed Shadow DOM root and locks native functions at startup. WebDriver overrides, ChromeDriver variables, software GPU renderers, and synthetic untrusted clicks are blocked right away.
+                  Yes. An automated browser, or a script that imitates every task, can pass. It still pays for the work proof and stops when its server quota runs out.
                 </div>
               </div>
             </div>
@@ -1634,7 +1626,7 @@
             <div class="sazumi-faq-collapse">
               <div class="sazumi-faq-inner">
                 <div class="sazumi-faq-copy">
-                  Load the jsDelivr URL for SazumiVicky/scaptcha and call sazumi_init or sazumi_protect. Both styles and the Web Worker solver are bundled inside client/captcha.js with zero external packages.
+                  Load client/captcha.js from jsDelivr, pinned to a full commit hash with an integrity attribute, then call sazumi_init with your two server URLs. Styles and the Worker are bundled in that one file.
                 </div>
               </div>
             </div>
@@ -1675,6 +1667,7 @@
     </div>
   </footer>
 
+  <script src="../demo/simulated-server.js"></script>
   <script src="../client/captcha.js"></script>
   <script>
     const sazumi_state_app = {
@@ -1683,7 +1676,6 @@
       sazumi_mode: "managed",
       sazumi_variant: "sheet",
       sazumi_theme: "auto",
-      sazumi_sensitivity: "balanced",
       sazumi_difficulty: 13,
       sazumi_accent: "#30d158",
       sazumi_sdk_tab: "cdn"
@@ -1708,7 +1700,6 @@
       sazumi_hero_state: document.getElementById("sazumi_hero_state"),
       sazumi_hero_trust: document.getElementById("sazumi_hero_trust"),
       sazumi_hero_hash: document.getElementById("sazumi_hero_hash"),
-      sazumi_hero_fp: document.getElementById("sazumi_hero_fp"),
       sazumi_hero_ms: document.getElementById("sazumi_hero_ms")
     };
 
@@ -1805,15 +1796,15 @@
       if (sazumi_state_app.sazumi_sdk_tab === "cdn") {
         sazumi_els.sazumi_sdk_pre.textContent = [
           '<div id="sazumi_box"></div>',
-          '<script src="https://cdn.jsdelivr.net/gh/SazumiVicky/scaptcha@main/client/captcha.js"><\/script>',
+          '<script src="https://cdn.jsdelivr.net/gh/SazumiVicky/scaptcha@COMMIT_SHA/client/captcha.js" integrity="SRI_HASH" crossorigin="anonymous"><\/script>',
           "<script>",
           'sazumi_init("#sazumi_box", {',
           '  sazumi_sitekey: "sazumi_prod_key",',
           '  sazumi_mode: "' + sazumi_real_mode + '",' + sazumi_hold_line,
           '  sazumi_variant: "' + sazumi_state_app.sazumi_variant + '",',
           '  sazumi_theme: "' + sazumi_state_app.sazumi_theme + '",',
-          '  sazumi_sensitivity: "' + sazumi_state_app.sazumi_sensitivity + '",',
-          "  sazumi_difficulty: " + sazumi_state_app.sazumi_difficulty + ",",
+          '  sazumi_challenge_url: "/api/scaptcha/challenge",',
+          '  sazumi_verify_url: "/api/scaptcha/verify",',
           '  sazumi_accent: "' + sazumi_state_app.sazumi_accent + '",',
           "  sazumi_on_verify: function (sazumi_token, sazumi_telemetry) {",
           "    console.log(sazumi_token, sazumi_telemetry);",
@@ -1824,41 +1815,44 @@
       } else if (sazumi_state_app.sazumi_sdk_tab === "esm") {
         sazumi_els.sazumi_sdk_pre.textContent = [
           '<script type="module">',
-          'import { sazumi_render } from "https://cdn.jsdelivr.net/gh/SazumiVicky/scaptcha@main/client/esm.js";',
+          'import { sazumi_render } from "https://cdn.jsdelivr.net/gh/SazumiVicky/scaptcha@COMMIT_SHA/client/esm.js";',
           "",
           'sazumi_render("#sazumi_box", {',
           '  sazumi_sitekey: "sazumi_prod_key",',
           '  sazumi_mode: "' + sazumi_real_mode + '",' + sazumi_hold_line,
           '  sazumi_variant: "' + sazumi_state_app.sazumi_variant + '",',
           '  sazumi_theme: "' + sazumi_state_app.sazumi_theme + '",',
-          "  sazumi_difficulty: " + sazumi_state_app.sazumi_difficulty,
+          '  sazumi_challenge_url: "/api/scaptcha/challenge",',
+          '  sazumi_verify_url: "/api/scaptcha/verify"',
           "});",
           "<\/script>"
         ].join("\n");
       } else {
         sazumi_els.sazumi_sdk_pre.textContent = [
           'const express = require("express");',
-          'const { sazumi_create_challenge, sazumi_middleware } = require("./server/server.js");',
+          'const { createClient } = require("redis");',
+          'const sazumi_captcha = require("scaptcha/server");',
+          "",
+          "const sazumi_redis = createClient({ url: process.env.REDIS_URL });",
+          "sazumi_redis.connect();",
           "",
           "const sazumi_app = express();",
-          "sazumi_app.use(express.json());",
-          "",
-          'sazumi_app.post("/api/scaptcha/challenge", function (sazumi_req, sazumi_res) {',
-          "  const sazumi_chal = sazumi_create_challenge({",
-          "    sazumi_secret: process.env.SAZUMI_SECRET,",
-          "    sazumi_hostname: sazumi_req.body.sazumi_hostname,",
-          "    sazumi_ip: sazumi_req.ip,",
-          "    sazumi_difficulty: " + sazumi_state_app.sazumi_difficulty,
-          "  });",
-          "  sazumi_res.status(sazumi_chal.sazumi_blocked ? 429 : 200).json(sazumi_chal);",
+          "const sazumi_guard = sazumi_captcha.sazumi_create_guard({",
+          '  sazumi_sites: { sazumi_prod_key: { sazumi_hostnames: ["example.com"], sazumi_actions: ["default"] } },',
+          "  sazumi_store: sazumi_captcha.sazumi_create_redis_store({",
+          "    sazumi_command: function (sazumi_args) { return sazumi_redis.sendCommand(sazumi_args); }",
+          "  })",
           "});",
+          "const sazumi_handlers = sazumi_captcha.sazumi_create_handlers(sazumi_guard);",
           "",
-          'sazumi_app.post("/api/protected", sazumi_middleware({',
-          "  sazumi_secret: process.env.SAZUMI_SECRET,",
-          "  sazumi_min_difficulty: " + sazumi_state_app.sazumi_difficulty + ",",
-          "  sazumi_bind_ip: true",
+          'sazumi_app.all("/api/scaptcha/challenge", sazumi_handlers.sazumi_challenge);',
+          'sazumi_app.all("/api/scaptcha/verify", sazumi_handlers.sazumi_verify);',
+          "",
+          'sazumi_app.post("/api/protected", express.json(), sazumi_captcha.sazumi_middleware(sazumi_guard, {',
+          '  sazumi_sitekey: "sazumi_prod_key",',
+          '  sazumi_action: "default"',
           "}), function (sazumi_req, sazumi_res) {",
-          "  sazumi_res.json({ sazumi_ok: true, sazumi_proof: sazumi_req.sazumi_verification });",
+          "  sazumi_res.json({ sazumi_ok: true, sazumi_action: sazumi_req.sazumi_verification.sazumi_action });",
           "});"
         ].join("\n");
       }
@@ -1867,20 +1861,27 @@
     function sazumi_mount_hero() {
       sazumi_state_app.sazumi_hero_id = window.sazumi_captcha.sazumi_render("#sazumi_hero_mount", {
         sazumi_sitekey: "sazumi_hero_node",
+        sazumi_challenge_url: "simulated:challenge",
+        sazumi_verify_url: "simulated:verify",
         sazumi_mode: "managed",
         sazumi_variant: "sheet",
         sazumi_theme: "auto",
-        sazumi_difficulty: 13,
         sazumi_accent: sazumi_state_app.sazumi_accent,
         sazumi_rate_limit: { sazumi_max_attempts: 90, sazumi_window_ms: 60000 },
         sazumi_on_verify: function (sazumi_tok, sazumi_meta) {
           sazumi_els.sazumi_hero_state.textContent = "Verified in " + sazumi_meta.sazumi_pow_ms + " ms";
-          sazumi_els.sazumi_hero_trust.textContent = sazumi_meta.sazumi_trust_score + "/100 (" + sazumi_meta.sazumi_thread + ")";
+          sazumi_els.sazumi_hero_trust.textContent = sazumi_meta.sazumi_thread;
           sazumi_els.sazumi_hero_hash.textContent = sazumi_meta.sazumi_pow_hash.slice(0, 30) + "...";
-          sazumi_els.sazumi_hero_fp.textContent = sazumi_meta.sazumi_fingerprint;
           sazumi_els.sazumi_hero_ms.textContent = sazumi_meta.sazumi_pow_ms + " ms";
         }
       });
+    }
+
+    function sazumi_waiting_text() {
+      if (sazumi_state_app.sazumi_mode === "puzzle") return "Slide the piece into the gap...";
+      return sazumi_state_app.sazumi_mode === "interactive" || sazumi_state_app.sazumi_mode === "hold"
+        ? "Waiting for interaction..."
+        : "Solving SHA-256 work proof...";
     }
 
     function sazumi_mount_sandbox() {
@@ -1888,9 +1889,7 @@
       const sazumi_actual_mode = sazumi_state_app.sazumi_mode === "hold" ? "interactive" : sazumi_state_app.sazumi_mode;
       const sazumi_hold_ms = sazumi_state_app.sazumi_mode === "hold" ? 550 : 0;
 
-      sazumi_els.sazumi_status.textContent = sazumi_actual_mode === "interactive"
-        ? "Waiting for interaction..."
-        : "Solving SHA-256 work proof...";
+      sazumi_els.sazumi_status.textContent = sazumi_waiting_text();
 
       sazumi_state_app.sazumi_sandbox_id = window.sazumi_captcha.sazumi_render("#sazumi_demo_mount", {
         sazumi_sitekey: "sazumi_sandbox_node",
@@ -1898,19 +1897,19 @@
         sazumi_hold_ms: sazumi_hold_ms,
         sazumi_variant: sazumi_state_app.sazumi_variant,
         sazumi_theme: sazumi_state_app.sazumi_theme,
-        sazumi_sensitivity: sazumi_state_app.sazumi_sensitivity,
-        sazumi_difficulty: sazumi_state_app.sazumi_difficulty,
+        sazumi_challenge_url: "simulated:challenge",
+        sazumi_verify_url: "simulated:verify",
         sazumi_accent: sazumi_state_app.sazumi_accent,
         sazumi_guard_selector: "#sazumi_protected_payload",
         sazumi_rate_limit: { sazumi_max_attempts: 90, sazumi_window_ms: 60000 },
         sazumi_on_verify: function (sazumi_tok, sazumi_meta) {
           sazumi_els.sazumi_status.textContent = "Verified in " + sazumi_meta.sazumi_pow_ms + " ms (" + sazumi_meta.sazumi_thread + ")";
-          sazumi_els.sazumi_trust.textContent = sazumi_meta.sazumi_trust_score + "/100";
+          sazumi_els.sazumi_trust.textContent = sazumi_meta.sazumi_thread;
           sazumi_els.sazumi_bits.textContent = sazumi_meta.sazumi_pow_bits + " bits";
           sazumi_els.sazumi_time.textContent = sazumi_meta.sazumi_pow_ms + " ms";
           sazumi_els.sazumi_nonce.textContent = "#" + sazumi_meta.sazumi_pow_nonce;
           sazumi_els.sazumi_hash.textContent = sazumi_meta.sazumi_pow_hash;
-          sazumi_els.sazumi_fp.textContent = sazumi_meta.sazumi_fingerprint;
+          sazumi_els.sazumi_fp.textContent = sazumi_meta.sazumi_hostname;
           sazumi_els.sazumi_token.textContent = sazumi_tok;
         },
         sazumi_on_error: function (sazumi_err) {
@@ -1953,6 +1952,7 @@
     });
     sazumi_diff_input.addEventListener("change", function () {
       sazumi_state_app.sazumi_difficulty = parseInt(sazumi_diff_input.value, 10);
+      window.sazumi_demo_bits = sazumi_state_app.sazumi_difficulty;
       sazumi_mount_sandbox();
     });
 
@@ -2002,19 +2002,18 @@
     });
 
     document.getElementById("sazumi_btn_reset").addEventListener("click", function () {
-      sazumi_els.sazumi_status.textContent = sazumi_state_app.sazumi_mode === "interactive" || sazumi_state_app.sazumi_mode === "hold"
-        ? "Waiting for interaction..."
-        : "Solving SHA-256 work proof...";
+      sazumi_els.sazumi_status.textContent = sazumi_waiting_text();
       window.sazumi_captcha.sazumi_reset(sazumi_state_app.sazumi_sandbox_id);
     });
 
     function sazumi_trigger_gate_demo() {
       window.sazumi_captcha.sazumi_protect({
         sazumi_sitekey: "sazumi_gate_" + Date.now(),
+        sazumi_challenge_url: "simulated:challenge",
+        sazumi_verify_url: "simulated:verify",
         sazumi_persist_session: false,
         sazumi_theme: sazumi_state_app.sazumi_theme,
         sazumi_accent: sazumi_state_app.sazumi_accent,
-        sazumi_difficulty: sazumi_state_app.sazumi_difficulty,
         sazumi_rate_limit: { sazumi_max_attempts: 90, sazumi_window_ms: 60000 }
       });
     }
@@ -2023,11 +2022,7 @@
     document.getElementById("sazumi_hero_gate_btn").addEventListener("click", sazumi_trigger_gate_demo);
 
     document.getElementById("sazumi_btn_validate").addEventListener("click", function () {
-      const sazumi_tok = window.sazumi_captcha.sazumi_get_token(sazumi_state_app.sazumi_sandbox_id);
-      const sazumi_res = window.sazumi_captcha.sazumi_verify_token_local(sazumi_tok, "sazumi_sandbox_node");
-      sazumi_els.sazumi_status.textContent = sazumi_res.sazumi_valid
-        ? "Proof valid: SHA-256 hash, zero-bits, binding, and expiry verified"
-        : "Validation failed: " + sazumi_res.sazumi_error;
+      sazumi_els.sazumi_status.textContent = "Static demo: a token can only be checked by a real server";
     });
 
     document.getElementById("sazumi_theme_toggle").addEventListener("click", function () {
